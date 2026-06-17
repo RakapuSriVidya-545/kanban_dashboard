@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TaskFlow — Banking Project Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --cream:   #f5f0e8;
+  --cream2:  #ede7d9;
+  --cream3:  #e3dace;
+  --ink:     #1a1714;
+  --ink2:    #3d3830;
+  --ink3:    #7a7062;
+  --ink4:    #b0a898;
+  --white:   #fdfaf5;
+  --sidebar: #1e1b17;
+  --sidebar2:#2a2620;
+  --sidebar3:#35302a;
+
+  --todo:    #4f7fe8;
+  --prog:    #e88c3a;
+  --done:    #3ab87a;
+  --hold:    #c94f7c;
+
+  --todo-lt:   #eef3fd;
+  --prog-lt:   #fdf3e8;
+  --done-lt:   #ebf8f2;
+  --hold-lt:   #fceef4;
+
+  --high:   #dc3545;
+  --med:    #e88c3a;
+  --low:    #3ab87a;
+
+  --r:  10px;
+  --r2: 6px;
+  --font: 'Outfit', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --shadow: 0 2px 12px rgba(26,23,20,0.08);
+  --shadow-lg: 0 8px 32px rgba(26,23,20,0.14);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--cream);
+  color: var(--ink);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ─────────────────────────────────────── */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar-brand {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, #4f7fe8 0%, #3ab87a 100%);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.sidebar-section {
+  padding: 16px 12px 6px;
+}
+
+.sidebar-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.25);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0 8px;
+  margin-bottom: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: var(--r2);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+  transition: all 0.15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font);
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: rgba(255,255,255,0.1); color: #fff; }
+.nav-item svg { flex-shrink: 0; opacity: 0.7; }
+.nav-item.active svg { opacity: 1; }
+
+.nav-badge {
+  margin-left: auto;
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.6);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 20px;
+  font-family: var(--mono);
+}
+
+.sidebar-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 10px 12px; }
+
+/* column filters */
+.col-filters { padding: 0 12px; display: flex; flex-direction: column; gap: 2px; }
+.col-filter {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--r2);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.45);
+  transition: all 0.15s;
+}
+.col-filter:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); }
+.col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.col-filter-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: rgba(255,255,255,0.3);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 14px 12px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.server-status {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 10px;
+  border-radius: var(--r2);
+  background: rgba(255,255,255,0.04);
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.4);
+}
+.status-dot-live { width: 7px; height: 7px; border-radius: 50%; background: #3ab87a; box-shadow: 0 0 0 3px rgba(58,184,122,0.2); animation: pulse 2s infinite; }
+.status-dot-off  { width: 7px; height: 7px; border-radius: 50%; background: var(--ink4); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* ── MAIN ────────────────────────────────────────── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* ── TOPBAR ──────────────────────────────────────── */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--cream3);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.topbar-sub {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-left: 2px;
+}
+
+.topbar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--r2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid var(--cream3);
+  background: var(--white);
+  color: var(--ink2);
+  font-family: var(--font);
+  transition: all 0.15s;
+  letter-spacing: -0.01em;
+}
+.btn:hover { border-color: var(--ink4); background: var(--cream); }
+
+.btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--cream);
+}
+.btn-primary:hover { background: var(--ink2); border-color: var(--ink2); color: var(--cream); }
+
+/* ── BOARD AREA ──────────────────────────────────── */
+.board-scroll {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.board {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  min-height: 100%;
+}
+
+/* ── COLUMN ──────────────────────────────────────── */
+.column {
+  flex: 0 0 272px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.col-header {
+  border-radius: var(--r) var(--r) 0 0;
+  padding: 13px 14px 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.col-todo     .col-header { background: #dde8fb; border-bottom: 2px solid #b8cdfa; }
+.col-progress .col-header { background: #fbeee0; border-bottom: 2px solid #f7d2aa; }
+.col-done     .col-header { background: #d7f3e8; border-bottom: 2px solid #a9e4c9; }
+.col-hold     .col-header { background: #fce0eb; border-bottom: 2px solid #f5b3cc; }
+
+.col-title-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.col-todo     .col-title-text { color: #2d5cc4; }
+.col-progress .col-title-text { color: #9e5410; }
+.col-done     .col-title-text { color: #1e7a4e; }
+.col-hold     .col-title-text { color: #8f2050; }
+
+.col-count-badge {
+  margin-left: auto;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+.col-todo     .col-count-badge { background: #b8cdfa; color: #2d5cc4; }
+.col-progress .col-count-badge { background: #f7d2aa; color: #9e5410; }
+.col-done     .col-count-badge { background: #a9e4c9; color: #1e7a4e; }
+.col-hold     .col-count-badge { background: #f5b3cc; color: #8f2050; }
+
+.col-body {
+  background: var(--cream2);
+  border-radius: 0 0 var(--r) var(--r);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 120px;
+  border: 1.5px solid transparent;
+  border-top: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.col-todo     .col-body { border-color: #b8cdfa; }
+.col-progress .col-body { border-color: #f7d2aa; }
+.col-done     .col-body { border-color: #a9e4c9; }
+.col-hold     .col-body { border-color: #f5b3cc; }
+
+.col-body.drag-over {
+  background: var(--cream3);
+  border-style: dashed;
+}
+
+.add-card-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--r2);
+  border: 1.5px dashed var(--ink4);
+  background: none;
+  color: var(--ink4);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  font-family: var(--font);
+  transition: all 0.15s;
+  letter-spacing: -0.01em;
+}
+.add-card-btn:hover { border-color: var(--ink3); color: var(--ink3); background: rgba(26,23,20,0.03); }
+
+/* ── CARD ────────────────────────────────────────── */
+.card {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  cursor: grab;
+  transition: all 0.18s;
+  overflow: hidden;
+  border: 1.5px solid var(--cream3);
+}
+.card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  border-color: var(--cream3);
+}
+.card.dragging {
+  opacity: 0.45;
+  transform: rotate(1.5deg) scale(0.97);
+  cursor: grabbing;
+}
+
+.card-top-bar {
+  height: 4px;
+  width: 100%;
+}
+.col-todo     .card .card-top-bar { background: linear-gradient(90deg, var(--todo), #7fabf5); }
+.col-progress .card .card-top-bar { background: linear-gradient(90deg, var(--prog), #f5c07a); }
+.col-done     .card .card-top-bar { background: linear-gradient(90deg, var(--done), #7adbb0); }
+.col-hold     .card .card-top-bar { background: linear-gradient(90deg, var(--hold), #e895b5); }
+
+.card-body { padding: 12px 13px 10px; }
+
+.card-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 9px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.assignee-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.avatar {
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  letter-spacing: 0;
+}
+
+.assignee-name {
+  font-size: 11.5px;
+  color: var(--ink3);
+  font-weight: 500;
+}
+
+.priority-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.priority-tag.high   { background: #fde8e8; color: var(--high); }
+.priority-tag.medium { background: #fdf0e0; color: var(--med); }
+.priority-tag.low    { background: #e4f7ee; color: var(--low); }
+
+/* timeline progress */
+.timeline {
+  margin-bottom: 9px;
+}
+.timeline-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ink4);
+  margin-bottom: 4px;
+  font-family: var(--mono);
+}
+.timeline-bar {
+  height: 4px;
+  background: var(--cream3);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.timeline-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.4s;
+}
+.col-todo     .timeline-fill { background: var(--todo); }
+.col-progress .timeline-fill { background: var(--prog); }
+.col-done     .timeline-fill { background: var(--done); }
+.col-hold     .timeline-fill { background: var(--hold); }
+
+/* date chips */
+.date-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 9px;
+}
+
+.dchip {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  border: 1px solid transparent;
+}
+.dchip.todo-chip     { background: #eef3fd; color: #3a5fb5; border-color: #c9d9fa; }
+.dchip.progress-chip { background: #fdf3e8; color: #9e5410; border-color: #f5d6a8; }
+.dchip.done-chip     { background: #ebf8f2; color: #1e7a4e; border-color: #a9e4c9; }
+.dchip.hold-chip     { background: #fceef4; color: #8f2050; border-color: #f5b3cc; }
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 13px 9px;
+  border-top: 1px solid var(--cream2);
+}
+
+.due-info {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px;
+  color: var(--ink4);
+  font-family: var(--mono);
+}
+.due-info.overdue { color: var(--high); }
+
+.overdue-pill {
+  display: flex; align-items: center; gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: #fde8e8;
+  color: var(--high);
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.card-meta-right {
+  display: flex; align-items: center; gap: 8px;
+}
+
+.comment-tag {
+  display: flex; align-items: center; gap: 3px;
+  font-size: 11px;
+  color: var(--ink4);
+}
+
+.del-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--ink4);
+  display: flex; align-items: center;
+  padding: 2px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+.del-btn:hover { color: var(--high); }
+
+/* ── MODAL ───────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,23,20,0.45);
+  backdrop-filter: blur(3px);
+  z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 24px;
+  width: 440px;
+  max-width: 95vw;
+  box-shadow: 0 20px 60px rgba(26,23,20,0.2);
+  transform: translateY(14px);
+  transition: transform 0.22s;
+  border: 1.5px solid var(--cream3);
+}
+.overlay.open .modal { transform: translateY(0); }
+
+.modal-head {
+  font-size: 15px; font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.field { margin-bottom: 13px; }
+.field label {
+  display: block;
+  font-size: 11px; font-weight: 700;
+  color: var(--ink3);
+  text-transform: uppercase; letter-spacing: 0.07em;
+  margin-bottom: 5px;
+}
+.field input, .field select {
+  width: 100%;
+  padding: 9px 11px;
+  background: var(--cream);
+  border: 1.5px solid var(--cream3);
+  border-radius: var(--r2);
+  color: var(--ink);
+  font-size: 13px;
+  font-family: var(--font);
+  outline: none;
+  transition: border-color 0.15s;
+  font-weight: 500;
+}
+.field input:focus, .field select:focus { border-color: var(--todo); background: var(--white); }
+
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+/* ── HISTORY DRAWER ──────────────────────────────── */
+.drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 340px;
+  background: var(--white);
+  border-left: 1.5px solid var(--cream3);
+  z-index: 300;
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.24s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: -8px 0 32px rgba(26,23,20,0.08);
+}
+.drawer.open { transform: translateX(0); }
+
+.drawer-head {
+  padding: 18px 20px;
+  border-bottom: 1.5px solid var(--cream3);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.drawer-head h2 { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+
+.drawer-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
+
+.h-item {
+  padding: 10px 12px;
+  background: var(--cream);
+  border-radius: var(--r2);
+  border: 1.5px solid var(--cream3);
+}
+.h-item .h-text { font-size: 12.5px; font-weight: 600; color: var(--ink2); margin-bottom: 3px; }
+.h-item .h-time { font-size: 10.5px; color: var(--ink4); font-family: var(--mono); }
+
+/* ── TOAST ───────────────────────────────────────── */
+.toasts {
+  position: fixed; bottom: 22px; right: 22px;
+  display: flex; flex-direction: column; gap: 7px;
+  z-index: 9999;
+}
+.toast {
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 4px 20px rgba(26,23,20,0.25);
+  animation: tIn .2s ease;
+}
+@keyframes tIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── SCROLLBAR ───────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--cream3); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark">
+      <div class="brand-icon">📌</div>
+      <div>
+        <div class="brand-name">TaskFlow</div>
+        <div class="brand-sub">Banking Project</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Workspace</div>
+    <button class="nav-item active">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Board
+      <span class="nav-badge" id="nb-total">0</span>
+    </button>
+    <button class="nav-item" onclick="toggleHistory()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Activity
+    </button>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Columns</div>
+  </div>
+  <div class="col-filters" id="colFilters"></div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Data</div>
+    <label class="nav-item" style="cursor:pointer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Load JSON
+      <input type="file" accept=".json" style="display:none" onchange="loadJSON(event)"/>
+    </label>
+    <button class="nav-item" onclick="saveJSON()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Save JSON
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="server-status">
+      <div class="status-dot-off" id="serverDot"></div>
+      <span id="serverLabel">Server offline</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Sprint Board</div>
+      <div class="topbar-sub">Drag cards to move between stages</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" onclick="toggleHistory()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        History
+      </button>
+      <button class="btn btn-primary" onclick="openModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Task
+      </button>
+    </div>
+  </div>
+
+  <!-- BOARD -->
+  <div class="board-scroll">
+    <div class="board" id="board"></div>
+  </div>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <span>Create New Task</span>
+      <button class="del-btn" onclick="closeModal()" style="font-size:18px; color:var(--ink3)">×</button>
+    </div>
+    <div class="field">
+      <label>Task Title</label>
+      <input type="text" id="f-title" placeholder="What needs to be done?" />
+    </div>
+    <div class="field">
+      <label>Assignee</label>
+      <input type="text" id="f-assignee" placeholder="Full name" />
+    </div>
+    <div style="display:flex;gap:10px">
+      <div class="field" style="flex:1">
+        <label>Priority</label>
+        <select id="f-priority">
+          <option value="High">High</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="field" style="flex:1">
+        <label>Column</label>
+        <select id="f-status">
+          <option value="todo">To Do</option>
+          <option value="progress">In Progress</option>
+          <option value="done">Done</option>
+          <option value="hold">On Hold</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Due Date</label>
+      <input type="date" id="f-due" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addTask()">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h2>Activity Log</h2>
+    <button class="del-btn" onclick="toggleHistory()" style="font-size:18px; color:var(--ink3)">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const COLS = [
+  { id:'todo',     label:'To Do',       cls:'col-todo'     },
+  { id:'progress', label:'In Progress', cls:'col-progress' },
+  { id:'done',     label:'Done',        cls:'col-done'     },
+  { id:'hold',     label:'On Hold',     cls:'col-hold'     },
+];
+
+const COL_DOTS = { todo:'#4f7fe8', progress:'#e88c3a', done:'#3ab87a', hold:'#c94f7c' };
+
+const AVATAR_COLORS = ['#4f7fe8','#3ab87a','#e88c3a','#c94f7c','#7c5cbf','#0ea5c9'];
+function avatarColor(name) {
+  let h = 0; for (const c of name) h = (h*31+c.charCodeAt(0))&0xffff;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+function initials(name) { return name.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2); }
+
+function fmtDate(iso) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function timelineProgress(dates, status) {
+  const order = ['todo','progress','done','hold'];
+  const steps = { todo:25, progress:55, done:100, hold:75 };
+  return steps[status] || 0;
+}
+
+let state = {
+  tasks: [
+    { id:'t1', title:'KYC Verification Module',         assignee:'Nisha Kapoor',    priority:'High',   status:'todo',
+      dates:[{type:'todo',label:'To Do',date:'15 Jun 2026'}], due:'22/06/2026', comments:0, overdue:false },
+    { id:'t2', title:'SWIFT Payment Gateway Integration', assignee:'Dev Malhotra',  priority:'Medium', status:'todo',
+      dates:[{type:'todo',label:'To Do',date:'15 Jun 2026'}], due:'05/07/2026', comments:0, overdue:false },
+    { id:'t3', title:'Core Banking API Documentation',   assignee:'Tanvi Joshi',    priority:'Low',    status:'todo',
+      dates:[{type:'todo',label:'To Do',date:'16 Jun 2026'}], due:'25/06/2026', comments:0, overdue:false },
+    { id:'t4', title:'Fraud Detection Rule Engine',      assignee:'Rahul Sinha',    priority:'High',   status:'progress',
+      dates:[{type:'todo',label:'To Do',date:'01 Jun 2026'},{type:'progress',label:'In Progress',date:'03 Jun 2026'}], due:'05/06/2026', comments:1, overdue:true },
+    { id:'t5', title:'Loan Eligibility Calculator',      assignee:'Meera Nambiar',  priority:'Medium', status:'progress',
+      dates:[{type:'todo',label:'To Do',date:'02 Jun 2026'},{type:'progress',label:'In Progress',date:'05 Jun 2026'}], due:'10/06/2026', comments:1, overdue:true },
+    { id:'t6', title:'Account Ledger Schema Design',     assignee:'Nisha Kapoor',   priority:'High',   status:'done',
+      dates:[{type:'todo',label:'To Do',date:'25 May 2026'},{type:'progress',label:'In Progress',date:'26 May 2026'},{type:'done',label:'Done',date:'01 Jun 2026'}], due:'01/06/2026', comments:1, overdue:false },
+    { id:'t7', title:'Two-Factor Authentication Flow',   assignee:'Dev Malhotra',   priority:'Low',    status:'done',
+      dates:[{type:'todo',label:'To Do',date:'20 May 2026'},{type:'done',label:'Done',date:'28 May 2026'}], due:'28/05/2026', comments:0, overdue:false },
+    { id:'t8', title:'RBI Compliance Audit Report',      assignee:'Tanvi Joshi',    priority:'Medium', status:'hold',
+      dates:[{type:'todo',label:'To Do',date:'01 Jun 2026'},{type:'progress',label:'In Progress',date:'04 Jun 2026'},{type:'hold',label:'On Hold',date:'08 Jun 2026'}], due:'08/06/2026', comments:1, overdue:true },
+  ],
+  history: []
+};
+
+// ── DRAG ──────────────────────────────────────────────────────────────────
+let dragging = null;
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function render() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+
+  COLS.forEach(col => {
+    const tasks = state.tasks.filter(t => t.status === col.id);
+    const wrapper = document.createElement('div');
+    wrapper.className = `column ${col.cls}`;
+
+    // header
+    const hdr = document.createElement('div');
+    hdr.className = 'col-header';
+    hdr.innerHTML = `
+      <div class="col-dot" style="background:${COL_DOTS[col.id]};box-shadow:0 0 0 3px ${COL_DOTS[col.id]}22"></div>
+      <span class="col-title-text">${col.label}</span>
+      <span class="col-count-badge">${tasks.length}</span>`;
+    wrapper.appendChild(hdr);
+
+    // body (drop zone)
+    const body = document.createElement('div');
+    body.className = 'col-body';
+    body.dataset.col = col.id;
+
+    tasks.forEach(t => body.appendChild(makeCard(t, col)));
+
+    // add btn
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-card-btn';
+    addBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add task`;
+    addBtn.onclick = () => openModal(col.id);
+    body.appendChild(addBtn);
+
+    setupDrop(body);
+    wrapper.appendChild(body);
+    board.appendChild(wrapper);
+  });
+
+  updateSidebar();
+}
+
+function makeCard(task, col) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.draggable = true;
+  card.dataset.id = task.id;
+
+  const pct = timelineProgress(task.dates, task.status);
+  const datesHtml = task.dates.map(d =>
+    `<span class="dchip ${d.type}-chip">${d.label}: ${d.date}</span>`
+  ).join('');
+
+  const overdueHtml = task.overdue
+    ? `<span class="overdue-pill">⚠ Overdue</span>`
+    : '';
+
+  card.innerHTML = `
+    <div class="card-top-bar"></div>
+    <div class="card-body">
+      <div class="card-title">${task.title}</div>
+      <div class="card-row">
+        <div class="assignee-wrap">
+          <div class="avatar" style="background:${avatarColor(task.assignee)}">${initials(task.assignee)}</div>
+          <span class="assignee-name">${task.assignee}</span>
+        </div>
+        <span class="priority-tag ${task.priority.toLowerCase()}">${task.priority}</span>
+      </div>
+      <div class="timeline">
+        <div class="timeline-label">
+          <span>Progress</span><span>${pct}%</span>
+        </div>
+        <div class="timeline-bar"><div class="timeline-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="date-chips">${datesHtml}</div>
+    </div>
+    <div class="card-footer">
+      <div class="due-info ${task.overdue?'overdue':''}">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        ${task.due}
+        ${overdueHtml}
+      </div>
+      <div class="card-meta-right">
+        <span class="comment-tag">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          ${task.comments}
+        </span>
+        <button class="del-btn" title="Delete" onclick="deleteTask('${task.id}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </div>
+    </div>`;
+
+  card.addEventListener('dragstart', e => {
+    dragging = task.id;
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  card.addEventListener('dragend', () => {
+    dragging = null;
+    card.classList.remove('dragging');
+    document.querySelectorAll('.col-body').forEach(z => z.classList.remove('drag-over'));
+  });
+
+  return card;
+}
+
+function setupDrop(zone) {
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('drag-over'); });
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    if (!dragging) return;
+    const newStatus = zone.dataset.col;
+    const task = state.tasks.find(t => t.id === dragging);
+    if (!task || task.status === newStatus) return;
+    task.status = newStatus;
+    const colLabel = COLS.find(c=>c.id===newStatus).label;
+    const dateStr = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    if (!task.dates.find(d=>d.type===newStatus))
+      task.dates.push({ type:newStatus, label:colLabel, date:dateStr });
+    addHistory(`Moved "${task.title}" → ${colLabel}`);
+    render();
+    toast(`Moved to ${colLabel}`);
+  });
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────────────────────
+function updateSidebar() {
+  const counts = { todo:0, progress:0, done:0, hold:0 };
+  state.tasks.forEach(t => counts[t.status]++);
+  document.getElementById('nb-total').textContent = state.tasks.length;
+
+  const cf = document.getElementById('colFilters');
+  cf.innerHTML = COLS.map(col => `
+    <div class="col-filter">
+      <div class="col-dot" style="background:${COL_DOTS[col.id]}"></div>
+      <span>${col.label}</span>
+      <span class="col-filter-count">${counts[col.id]}</span>
+    </div>`).join('');
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+let _modalStatus = 'todo';
+function openModal(status = 'todo') {
+  _modalStatus = status;
+  document.getElementById('f-status').value = status;
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  ['f-title','f-assignee','f-due'].forEach(id => document.getElementById(id).value = '');
+}
+function addTask() {
+  const title    = document.getElementById('f-title').value.trim();
+  const assignee = document.getElementById('f-assignee').value.trim();
+  const priority = document.getElementById('f-priority').value;
+  const status   = document.getElementById('f-status').value;
+  const due      = document.getElementById('f-due').value;
+  if (!title || !assignee) { toast('Please fill in title and assignee'); return; }
+  const dueStr = due ? new Date(due).toLocaleDateString('en-GB') : '—';
+  const dateStr = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const colLabel = COLS.find(c=>c.id===status).label;
+  state.tasks.push({
+    id: 't'+Date.now(), title, assignee, priority, status,
+    dates:[{type:status, label:colLabel, date:dateStr}],
+    due:dueStr, comments:0, overdue:false
+  });
+  addHistory(`Created "${title}" in ${colLabel}`);
+  render();
+  closeModal();
+  toast('Task created');
+}
+
+// ── DELETE ────────────────────────────────────────────────────────────────
+function deleteTask(id) {
+  const task = state.tasks.find(t=>t.id===id);
+  if (!task) return;
+  state.tasks = state.tasks.filter(t=>t.id!==id);
+  addHistory(`Deleted "${task.title}"`);
+  render();
+  toast('Task deleted');
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────────────
+function addHistory(action) {
+  state.history.unshift({ action, time: new Date().toLocaleString() });
+  renderHistory();
+}
+function renderHistory() {
+  const el = document.getElementById('drawerBody');
+  if (!state.history.length) {
+    el.innerHTML = '<p style="font-size:12px;color:var(--ink4);padding:4px">No activity yet.</p>';
+    return;
+  }
+  el.innerHTML = state.history.map(h=>`
+    <div class="h-item">
+      <div class="h-text">${h.action}</div>
+      <div class="h-time">${h.time}</div>
+    </div>`).join('');
+}
+function toggleHistory() {
+  document.getElementById('drawer').classList.toggle('open');
+}
+
+// ── JSON ──────────────────────────────────────────────────────────────────
+function saveJSON() {
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'kanban_data.json';
+  a.click();
+  toast('Saved kanban_data.json');
+}
+function loadJSON(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if(d.tasks) { state = d; render(); renderHistory(); toast('Data loaded'); }
+      else toast('Invalid JSON format');
+    } catch { toast('Error reading file'); }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+}
+
+// ── SERVER CHECK ──────────────────────────────────────────────────────────
+async function checkServer() {
+  try {
+    const r = await fetch('/api/status', {signal: AbortSignal.timeout(1500)});
+    if (r.ok) {
+      document.getElementById('serverDot').className = 'status-dot-live';
+      document.getElementById('serverLabel').textContent = 'Server online';
+    }
+  } catch {}
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+render();
+renderHistory();
+checkServer();
+</script>
+
+<script>
+/* __KANBAN_AUTOSAVE__ */
+(function () {
+  const API = 'http://localhost:5000/api/data';
+  const origRender = window.render;
+  let debounceTimer;
+
+  function autoSave() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async () => {
+      try {
+        await fetch(API, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(window.state)
+        });
+      } catch (_) { /* server offline — ignore */ }
+    }, 800);
+  }
+
+  // Wrap render so every board change triggers a save
+  window.render = function (...args) {
+    if (origRender) origRender.apply(this, args);
+    autoSave();
+  };
+
+  // On page load, pull saved state from server
+  fetch(API)
+    .then(r => r.json())
+    .then(d => {
+      if (d && Array.isArray(d.tasks) && d.tasks.length) {
+        window.state = d;
+        if (origRender) origRender();
+      }
+    })
+    .catch(() => { /* server offline — use default state */ });
+})();
+</script>
+</body>
+</html>
